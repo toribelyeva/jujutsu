@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jujutsu Net</title>
+    <style>
+        :root {
+            --bg: #0b0b14;
+            --bg-card: #141428;
+            --bg-card-hover: #1a1a35;
+            --bg-nav: #0d0d1c;
+            --accent: #8b3cf6;
+            --accent-glow: #a855f7;
+            --accent2: #6366f1;
+            --gold: #d4a745;
+            --gold-glow: #f0c860;
+            --red: #e04444;
+            --red-soft: #ff6b6b;
+            --green: #3cb878;
+            --text: #e0dce8;
+            --text-secondary: #a09ab5;
+            --text-muted: #6b6580;
+            --border: #232340;
+            --border-light: #2e2e50;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --radius-xs: 7px;
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(139, 60, 246, 0.25);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --font: 'Segoe UI', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: #050510;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            background-image:
+                radial-gradient(ellipse at 50% 20%, rgba(139, 60, 246, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            height: 92vh;
+            max-height: 880px;
+            background: var(--bg);
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow:
+                0 0 0 1px var(--border),
+                0 20px 60px rgba(0, 0, 0, 0.7),
+                0 0 80px rgba(139, 60, 246, 0.08);
+            position: relative;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            padding: 16px 20px 14px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-nav);
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .app-header .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, #c084fc, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            position: relative;
+            display: inline-block;
+        }
+        .app-header .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+            border-radius: 50%;
+        }
+        .app-header .subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 16px 16px 8px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .main-content::-webkit-scrollbar {
+            width: 3px;
+        }
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .main-content::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 10px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeSlideIn 0.35s ease;
+        }
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--bg-nav);
+            border-top: 1px solid var(--border);
+            padding: 8px 6px 12px;
+            flex-shrink: 0;
+            z-index: 10;
+            gap: 2px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 12px;
+            transition: var(--transition);
+            color: var(--text-muted);
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            position: relative;
+            min-width: 55px;
+            border: none;
+            background: transparent;
+            font-family: var(--font);
+            outline: none;
+        }
+        .nav-item .nav-icon {
+            font-size: 1.3rem;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-item.active {
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+        .nav-item.active .nav-icon {
+            transform: translateY(-2px);
+            filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 3px;
+            background: var(--accent-glow);
+            border-radius: 0 0 4px 4px;
+        }
+        .nav-item:active {
+            transform: scale(0.93);
+        }
+        .nav-item.hidden-nav {
+            display: none;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            border-color: var(--border-light);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-1px);
+        }
+        .card:active {
+            transform: scale(0.985);
+            transition: 0.1s;
+        }
+        .card .card-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .badge-rank {
+            background: rgba(139, 60, 246, 0.2);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 60, 246, 0.35);
+        }
+        .badge-special {
+            background: rgba(212, 167, 69, 0.18);
+            color: #f0d878;
+            border: 1px solid rgba(212, 167, 69, 0.4);
+            animation: goldPulse 3s ease-in-out infinite;
+        }
+        @keyframes goldPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 6px rgba(212, 167, 69, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 16px rgba(240, 200, 96, 0.45);
+            }
+        }
+        .badge-rank-1 {
+            background: rgba(220, 60, 60, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(220, 60, 60, 0.35);
+        }
+        .badge-rank-2 {
+            background: rgba(234, 130, 40, 0.2);
+            color: #f9b978;
+            border: 1px solid rgba(234, 130, 40, 0.35);
+        }
+        .badge-rank-3 {
+            background: rgba(200, 170, 40, 0.2);
+            color: #f5e07a;
+            border: 1px solid rgba(200, 170, 40, 0.35);
+        }
+        .badge-rank-4 {
+            background: rgba(50, 170, 100, 0.2);
+            color: #7dd8a8;
+            border: 1px solid rgba(50, 170, 100, 0.35);
+        }
+        .badge-rank-5 {
+            background: rgba(50, 120, 200, 0.2);
+            color: #8ab8f0;
+            border: 1px solid rgba(50, 120, 200, 0.35);
+        }
+        .badge-rank-6 {
+            background: rgba(140, 140, 160, 0.2);
+            color: #b8b8cc;
+            border: 1px solid rgba(140, 140, 160, 0.35);
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+            text-align: center;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 2px;
+            background: var(--accent);
+            margin: 8px auto 0;
+            border-radius: 1px;
+            opacity: 0.6;
+        }
+
+        .mission-hint {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+            line-height: 1.5;
+        }
+        .mission-card-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e8e0f8;
+            letter-spacing: 0.4px;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(139, 60, 246, 0.15);
+            animation: modalIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes modalIn {
+            from {
+                transform: translateY(30px) scale(0.94);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        .modal h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e8e0f8;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        .modal .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .modal .info-row span:last-child {
+            color: #d8d0f0;
+            font-weight: 500;
+            text-align: right;
+            max-width: 65%;
+        }
+        .modal .info-row .highlight {
+            color: #f0d878;
+            font-weight: 700;
+        }
+        .modal .description-block {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-xs);
+            font-size: 0.82rem;
+            color: #c8c0d8;
+            line-height: 1.5;
+        }
+        .modal .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+            line-height: 1;
+        }
+        .modal .close-btn:hover {
+            color: #fff;
+            transform: scale(1.15);
+        }
+
+        /* ===== COMPLETED LIST ===== */
+        .completed-list .completed-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: default;
+            font-size: 0.85rem;
+            color: #b8b0c8;
+            letter-spacing: 0.3px;
+        }
+        .completed-item .check-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(60, 184, 120, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.75rem;
+            color: #5ddb9a;
+        }
+        .completed-item:hover {
+            border-color: rgba(60, 184, 120, 0.3);
+            background: var(--bg-card-hover);
+        }
+
+        /* ===== TEAM ===== */
+        .team-member {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            margin-bottom: 7px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: default;
+        }
+        .team-member .member-name {
+            font-weight: 600;
+            color: #e0d8f0;
+            font-size: 0.88rem;
+            letter-spacing: 0.3px;
+        }
+        .team-member .member-role {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+        .role-leader {
+            background: rgba(212, 167, 69, 0.2);
+            color: #f0d878;
+            border: 1px solid rgba(212, 167, 69, 0.3);
+        }
+        .role-co-leader {
+            background: rgba(139, 60, 246, 0.2);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 60, 246, 0.3);
+        }
+        .role-member {
+            background: rgba(160, 150, 190, 0.12);
+            color: #a8a0b8;
+            border: 1px solid rgba(160, 150, 190, 0.2);
+        }
+
+        /* ===== SHOP ===== */
+        .shop-category {
+            margin-bottom: 18px;
+        }
+        .shop-category-header {
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            padding-left: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .shop-category-header::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 16px;
+            border-radius: 2px;
+            background: var(--accent);
+        }
+        .shop-category.special .shop-category-header::before {
+            background: var(--gold);
+            box-shadow: 0 0 8px rgba(212, 167, 69, 0.5);
+        }
+        .shop-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            margin-bottom: 5px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: default;
+            font-size: 0.84rem;
+        }
+        .shop-item:hover {
+            border-color: var(--border-light);
+            background: var(--bg-card-hover);
+        }
+        .shop-item .weapon-name {
+            font-weight: 500;
+            color: #d8d0f0;
+            letter-spacing: 0.3px;
+            flex: 1;
+        }
+        .shop-item .weapon-price {
+            font-weight: 700;
+            color: #f0d878;
+            font-size: 0.82rem;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+        .shop-item .weapon-rank-tag {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+
+        /* ===== PROFILE ===== */
+        .profile-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+        }
+        .profile-card .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5b3fb8, #8b3cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(139, 60, 246, 0.3);
+            letter-spacing: 0px;
+        }
+        .profile-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e8e0f8;
+            letter-spacing: 0.4px;
+        }
+        .profile-rank-display {
+            font-size: 0.75rem;
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+        .profile-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.025);
+        }
+        .profile-detail span:last-child {
+            color: #d0c8e8;
+            font-weight: 500;
+        }
+        .profile-detail .balance-value {
+            color: #f0d878;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .penalty-badge {
+            display: inline-block;
+            background: rgba(224, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border: 1px solid rgba(224, 68, 68, 0.3);
+        }
+        .traits-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .trait-tag {
+            font-size: 0.7rem;
+            padding: 5px 10px;
+            border-radius: 16px;
+            background: rgba(139, 60, 246, 0.1);
+            color: #c8b8f0;
+            border: 1px solid rgba(139, 60, 246, 0.2);
+            letter-spacing: 0.2px;
+            transition: var(--transition);
+        }
+        .trait-tag.negative {
+            background: rgba(200, 80, 80, 0.1);
+            color: #e8a0a0;
+            border-color: rgba(200, 80, 80, 0.2);
+        }
+        .profile-note {
+            margin-top: 14px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-xs);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: center;
+            letter-spacing: 0.3px;
+            line-height: 1.5;
+        }
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .toggle-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            cursor: pointer;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border-light);
+            border-radius: 26px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        .toggle-switch input:checked+.toggle-slider {
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(139, 60, 246, 0.5);
+        }
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(22px);
+        }
+        .visibility-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: var(--transition);
+        }
+        .status-hidden {
+            color: #a090b8;
+        }
+        .status-visible {
+            color: #5ddb9a;
+        }
+
+        /* ===== TRANSFER FORM ===== */
+        .transfer-section {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .transfer-section .transfer-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .transfer-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .transfer-row select,
+        .transfer-row input {
+            flex: 1;
+            min-width: 80px;
+            padding: 8px 10px;
+            border-radius: var(--radius-xs);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: #e8e0f8;
+            font-size: 0.8rem;
+            outline: none;
+            font-family: var(--font);
+            transition: var(--transition);
+        }
+        .transfer-row select:focus,
+        .transfer-row input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(139, 60, 246, 0.25);
+        }
+        .transfer-row select option {
+            background: var(--bg-card);
+            color: #e8e0f8;
+        }
+        .transfer-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--radius-xs);
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+            white-space: nowrap;
+        }
+        .transfer-btn:hover {
+            background: var(--accent-glow);
+            box-shadow: 0 0 16px rgba(139, 60, 246, 0.4);
+        }
+        .transfer-btn:active {
+            transform: scale(0.95);
+        }
+        .transfer-status {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            min-height: 18px;
+            text-align: center;
+        }
+        .transfer-status.success {
+            color: #5ddb9a;
+        }
+        .transfer-status.error {
+            color: var(--red-soft);
+        }
+
+        /* ===== ADMIN PANEL ===== */
+        .admin-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 18px 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+        }
+        .admin-field {
+            margin-bottom: 14px;
+        }
+        .admin-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+        .admin-field select,
+        .admin-field input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: var(--radius-xs);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: #e8e0f8;
+            font-size: 0.85rem;
+            outline: none;
+            font-family: var(--font);
+            transition: var(--transition);
+        }
+        .admin-field select:focus,
+        .admin-field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(139, 60, 246, 0.25);
+        }
+        .admin-field select option {
+            background: var(--bg-card);
+        }
+        .admin-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .admin-detail span:last-child {
+            color: #d0c8e8;
+            font-weight: 500;
+        }
+        .admin-action {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+        .admin-action-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            letter-spacing: 0.4px;
+        }
+        .admin-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .admin-row input,
+        .admin-row select {
+            flex: 1;
+            min-width: 80px;
+            padding: 7px 10px;
+            border-radius: var(--radius-xs);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: #e8e0f8;
+            font-size: 0.8rem;
+            outline: none;
+            font-family: var(--font);
+            transition: var(--transition);
+        }
+        .admin-row input:focus,
+        .admin-row select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(139, 60, 246, 0.25);
+        }
+        .admin-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: var(--radius-xs);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font);
+            white-space: nowrap;
+        }
+        .admin-btn:active {
+            transform: scale(0.95);
+        }
+        .admin-add {
+            background: #3cb878;
+            color: #fff;
+        }
+        .admin-add:hover {
+            background: #4ddb9a;
+            box-shadow: 0 0 14px rgba(60, 184, 120, 0.4);
+        }
+        .admin-sub {
+            background: #e04444;
+            color: #fff;
+        }
+        .admin-sub:hover {
+            background: #ff6b6b;
+            box-shadow: 0 0 14px rgba(224, 68, 68, 0.4);
+        }
+        .admin-rank {
+            background: var(--accent);
+            color: #fff;
+        }
+        .admin-rank:hover {
+            background: var(--accent-glow);
+            box-shadow: 0 0 14px rgba(139, 60, 246, 0.4);
+        }
+        .admin-status {
+            margin-top: 10px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            min-height: 18px;
+            text-align: center;
+        }
+        .admin-status.success {
+            color: #5ddb9a;
+        }
+        .admin-status.error {
+            color: var(--red-soft);
+        }
+
+        /* ===== PULSE DOT ===== */
+        .pulse-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            margin-right: 6px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 4px var(--accent-glow);
+            }
+            50% {
+                box-shadow: 0 0 14px var(--accent-glow), 0 0 24px rgba(168, 85, 247, 0.5);
+            }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1a1a30;
+            color: #e0d8f0;
+            padding: 10px 20px;
+            border-radius: 24px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s ease;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== LOGIN OVERLAY ===== */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+        .login-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .login-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius);
+            padding: 30px 25px;
+            max-width: 360px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(139, 60, 246, 0.15);
+            animation: modalIn 0.35s ease;
+        }
+        .login-modal h2 {
+            color: #e8e0f8;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .login-modal .login-sub {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .login-field {
+            margin-bottom: 16px;
+        }
+        .login-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            letter-spacing: 0.3px;
+        }
+        .login-field input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-xs);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: #e8e0f8;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            outline: none;
+            font-family: var(--font);
+        }
+        .login-field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(139, 60, 246, 0.3);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-xs);
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 4px;
+            font-family: var(--font);
+        }
+        .login-btn:hover {
+            background: var(--accent-glow);
+            box-shadow: 0 0 20px rgba(139, 60, 246, 0.4);
+        }
+        .login-btn:active {
+            transform: scale(0.97);
+        }
+        .login-error {
+            color: var(--red-soft);
+            font-size: 0.8rem;
+            margin-top: 12px;
+            text-align: center;
+            min-height: 20px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo">Jujutsu Net</div>
+            <div class="subtitle">• Система магов •</div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content" id="mainContent">
+            <!-- Миссии -->
+            <section class="section active" id="section-missions">
+                <div class="section-title">Миссии</div>
+                <p class="mission-hint">Для текущего ранга найдены следующие миссии</p>
+                <div class="card" id="missionCard" onclick="openMissionModal()">
+                    <span class="card-badge badge-rank"><span class="pulse-dot"></span>Активно</span>
+                    <div class="mission-card-title">Миссия по устранению</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">Нажмите для подробностей</div>
+                </div>
+            </section>
+
+            <!-- Завершенные миссии -->
+            <section class="section" id="section-completed">
+                <div class="section-title">Завершённые миссии</div>
+                <div class="completed-list" id="completedList">
+                    <!-- filled by JS -->
+                </div>
+            </section>
+
+            <!-- Команда -->
+            <section class="section" id="section-team">
+                <div class="section-title">Команда</div>
+                <div id="teamList">
+                    <!-- filled by JS -->
+                </div>
+            </section>
+
+            <!-- Магазин -->
+            <section class="section" id="section-shop">
+                <div class="section-title">Магазин оружия</div>
+                <div id="shopContent">
+                    <!-- filled by JS -->
+                </div>
+            </section>
+
+            <!-- Личный профиль -->
+            <section class="section" id="section-profile">
+                <div class="section-title">Личный профиль</div>
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profileAvatar">СТ</div>
+                        <div>
+                            <div class="profile-name" id="profileName">Сатору Такаши</div>
+                            <div class="profile-rank-display" id="profileRankDisplay">Ранг 6</div>
+                        </div>
+                    </div>
+                    <div class="profile-detail">
+                        <span>ФИ</span><span id="profileFullName">Сатору Такаши</span>
+                    </div>
+                    <div class="profile-detail">
+                        <span>Ранг</span><span id="profileRank">6</span>
+                    </div>
+                    <div class="profile-detail">
+                        <span>Баланс</span>
+                        <span id="profileBalance" class="balance-value">150 000 ¥</span>
+                    </div>
+                    <div class="profile-detail">
+                        <span>Штрафов</span><span id="profilePenalty" class="penalty-badge">1</span>
+                    </div>
+                    <div class="profile-detail" style="flex-direction:column;gap:6px;">
+                        <span>Характеристика</span>
+                        <div class="traits-container" id="profileTraits">
+                            <!-- заполняется JS -->
+                        </div>
+                    </div>
+
+                    <!-- БЛОК ПЕРЕВОДА -->
+                    <div class="transfer-section">
+                        <div class="transfer-title">💰 Перевод валюты</div>
+                        <div class="transfer-row">
+                            <select id="transferRecipient">
+                                <option value="">— выберите —</option>
+                            </select>
+                            <input type="number" id="transferAmount" placeholder="Сумма" min="1" step="1">
+                            <button class="transfer-btn" id="transferBtn">Перевести</button>
+                        </div>
+                        <div class="transfer-status" id="transferStatus"></div>
+                    </div>
+
+                    <div class="profile-note" id="profileNote">
+                        Ваш профиль видите только вы.<br>Желаете сделать его видимым для всех?
+                    </div>
+                    <div class="toggle-container">
+                        <span class="toggle-label">Скрыт</span>
+                        <label class="toggle-switch" title="Переключить видимость профиля">
+                            <input type="checkbox" id="visibilityToggle" onchange="toggleProfileVisibility()">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Виден</span>
+                    </div>
+                    <div style="text-align:center;margin-top:6px;">
+                        <span class="visibility-status status-hidden" id="visibilityStatus">🔒 Профиль скрыт</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- АДМИН-ПАНЕЛЬ (только для Юко) -->
+            <section class="section" id="section-admin">
+                <div class="section-title">Управление пользователями</div>
+                <div class="admin-card">
+                    <div class="admin-field">
+                        <label>Выберите пользователя</label>
+                        <select id="adminUserSelect"></select>
+                    </div>
+                    <div id="adminUserInfo">
+                        <div class="admin-detail"><span>ФИ</span><span id="adminUserName">—</span></div>
+                        <div class="admin-detail"><span>Ранг</span><span id="adminUserRank">—</span></div>
+                        <div class="admin-detail"><span>Баланс</span><span id="adminUserBalance">—</span></div>
+                    </div>
+                    <div class="admin-action">
+                        <div class="admin-action-title">Изменить баланс</div>
+                        <div class="admin-row">
+                            <input type="number" id="adminAmount" placeholder="Сумма" min="1" step="1">
+                            <input type="text" id="adminReason" placeholder="Причина (необязательно)">
+                        </div>
+                        <div class="admin-row">
+                            <button class="admin-btn admin-add" id="adminAddBtn">➕ Прибавить</button>
+                            <button class="admin-btn admin-sub" id="adminSubBtn">➖ Отнять</button>
+                        </div>
+                    </div>
+                    <div class="admin-action">
+                        <div class="admin-action-title">Изменить ранг</div>
+                        <div class="admin-row">
+                            <select id="adminRankSelect">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6" selected>6</option>
+                                <option value="особый">Особый</option>
+                            </select>
+                            <button class="admin-btn admin-rank" id="adminRankBtn">Изменить ранг</button>
+                        </div>
+                    </div>
+                    <div class="admin-status" id="adminStatus"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-section="missions" onclick="switchSection('missions', this)">
+                <span class="nav-icon">✦</span>Миссии
+            </button>
+            <button class="nav-item" data-section="completed" onclick="switchSection('completed', this)">
+                <span class="nav-icon">✔</span>Заверш.
+            </button>
+            <button class="nav-item" data-section="team" onclick="switchSection('team', this)">
+                <span class="nav-icon">👥</span>Команда
+            </button>
+            <button class="nav-item" data-section="shop" onclick="switchSection('shop', this)">
+                <span class="nav-icon">🛒</span>Магазин
+            </button>
+            <button class="nav-item" data-section="profile" onclick="switchSection('profile', this)">
+                <span class="nav-icon">👤</span>Профиль
+            </button>
+            <!-- Кнопка админки (скрыта по умолчанию) -->
+            <button class="nav-item hidden-nav" id="nav-admin" data-section="admin" onclick="switchSection('admin', this)">
+                <span class="nav-icon">⚙️</span>Управление
+            </button>
+        </nav>
+    </div>
+
+    <!-- MISSION MODAL -->
+    <div class="modal-overlay" id="missionModalOverlay" onclick="closeMissionModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeMissionModal()" title="Закрыть">✕</button>
+            <h3>📋 Миссия по устранению</h3>
+            <div class="info-row"><span>Ранг</span><span>6</span></div>
+            <div class="info-row"><span>Кол-во участников</span><span>минимум 3</span></div>
+            <div class="description-block">
+                <strong>Описание:</strong> В районе улицы Хелли происходят странные вещи: пропадают люди, некоторые возвращаются, но вообще не помнят кто они и где находятся.
+            </div>
+            <div class="description-block" style="margin-top:6px;">
+                <strong>Цель:</strong> Выяснить и уладить (если есть возможность)
+            </div>
+            <div class="info-row" style="margin-top:8px;">
+                <span>Награда</span><span class="highlight">250к ¥ на чел.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN OVERLAY -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-modal">
+            <h2>🔐 Вход в профиль</h2>
+            <p class="login-sub">Введите свои учётные данные</p>
+            <div class="login-field">
+                <label>ФИ</label>
+                <input type="text" id="loginName" placeholder="Введите ФИ" autocomplete="off">
+            </div>
+            <div class="login-field">
+                <label>Пароль</label>
+                <input type="password" id="loginPassword" placeholder="Введите пароль">
+            </div>
+            <button class="login-btn" id="loginButton">Войти</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== DATA =====
+        const completedMissions = [
+            'Помощь в зачистке',
+            'Устранение на Туманной',
+            'Устранение на Судебном',
+            'Устранение на перекрёстке',
+            'Нахождение проклятого предмета',
+            'Нахождение проклятого предмета',
+            'Устранение на улице Мир',
+            'Устранение в переулке Отступников',
+        ];
+
+        const teamMembers = [
+            { name: 'Такаши Сатору', role: 'Лидер', roleClass: 'role-leader' },
+            { name: 'Такаши Савьясачи', role: 'Со-Лидер', roleClass: 'role-co-leader' },
+            { name: 'Кинтаро', role: 'Со-Лидер', roleClass: 'role-co-leader' },
+            { name: 'Ванитас', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Макатцу', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Элиара', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Этто', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Раян Хакари', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Николь', role: 'Участник', roleClass: 'role-member' },
+            { name: 'Юко', role: 'Участник', roleClass: 'role-member' },
+        ];
+
+        const shopWeapons = [
+            { category: 'special', categoryLabel: 'Особый ранг', weapons: [
+                    { name: 'Игривое Облако', price: '500,000,000 ¥', rankTag: 'особ.', tagClass: 'badge-special' },
+                    { name: 'Меч Истребления', price: '750,000,000 ¥', rankTag: 'особ.', tagClass: 'badge-special' },
+                ] },
+            { category: 'rank1', categoryLabel: '1 Ранг', weapons: [
+                    { name: 'Чёрный Кнут', price: '120,000,000 ¥', rankTag: '1', tagClass: 'badge-rank-1' },
+                    { name: 'Катана Пустоты', price: '150,000,000 ¥', rankTag: '1', tagClass: 'badge-rank-1' },
+                ] },
+            { category: 'rank2', categoryLabel: '2 Ранг', weapons: [
+                    { name: 'Лунный Рассекатель', price: '80,000,000 ¥', rankTag: '2', tagClass: 'badge-rank-2' },
+                    { name: 'Громовой Молот', price: '75,000,000 ¥', rankTag: '2', tagClass: 'badge-rank-2' },
+                ] },
+            { category: 'rank3', categoryLabel: '3 Ранг', weapons: [
+                    { name: 'Убийца Демонов', price: '50,000,000 ¥', rankTag: '3', tagClass: 'badge-rank-3' },
+                    { name: 'Копьё Возмездия', price: '48,000,000 ¥', rankTag: '3', tagClass: 'badge-rank-3' },
+                ] },
+            { category: 'rank4', categoryLabel: '4 Ранг', weapons: [
+                    { name: 'Теневой Клинок', price: '30,000,000 ¥', rankTag: '4', tagClass: 'badge-rank-4' },
+                    { name: 'Цепь Духа', price: '28,000,000 ¥', rankTag: '4', tagClass: 'badge-rank-4' },
+                ] },
+            { category: 'rank5', categoryLabel: '5 Ранг', weapons: [
+                    { name: 'Проклятый Серп', price: '12,000,000 ¥', rankTag: '5', tagClass: 'badge-rank-5' },
+                    { name: 'Кровавый Кулак', price: '15,000,000 ¥', rankTag: '5', tagClass: 'badge-rank-5' },
+                ] },
+            { category: 'rank6', categoryLabel: '6 Ранг', weapons: [
+                    { name: 'Тренировочный Меч', price: '50,000 ¥', rankTag: '6', tagClass: 'badge-rank-6' },
+                    { name: 'Кинжал Новичка', price: '35,000 ¥', rankTag: '6', tagClass: 'badge-rank-6' },
+                ] },
+        ];
+
+        // ===== USERS DATA =====
+        const users = [{
+            name: 'Сатору Такаши',
+            shortName: 'СТ',
+            rank: 6,
+            penalties: 1,
+            balance: 150000,
+            traits: [
+                { text: 'Сообразительный', negative: false },
+                { text: 'Талантливый', negative: false },
+                { text: 'Хороший лидер', negative: false },
+                { text: 'Ленивый', negative: true },
+                { text: 'Жадный', negative: true },
+                { text: 'Боязливый', negative: true },
+                { text: 'Паникующий', negative: true }
+            ],
+            password: '#шестиглазыерулят'
+        }, {
+            name: 'Кинтаро',
+            shortName: 'КИ',
+            rank: 6,
+            penalties: 0,
+            balance: 85000,
+            traits: [
+                { text: 'Сильный', negative: false },
+                { text: 'Ловкий', negative: false },
+                { text: 'Стрессоустойчивый', negative: false },
+                { text: 'Агрессивный', negative: false },
+                { text: 'Своенравный', negative: false },
+                { text: 'Неуправляемый', negative: false }
+            ],
+            password: 'вославуВсевышнего'
+        }, {
+            name: 'Ванитас',
+            shortName: 'ВА',
+            rank: 6,
+            penalties: 1,
+            balance: 42000,
+            traits: [
+                { text: 'Умный', negative: false },
+                { text: 'Находчивый', negative: false },
+                { text: 'Командный игрок', negative: false },
+                { text: 'Молчаливый', negative: true },
+                { text: 'Хилый', negative: true }
+            ],
+            password: 'Ванягриб'
+        }, {
+            name: 'Макатцу',
+            shortName: 'МА',
+            rank: 6,
+            penalties: 0,
+            balance: 97000,
+            traits: [
+                { text: 'Загадочный', negative: false },
+                { text: 'Странный', negative: false },
+                { text: 'Скрытный', negative: false },
+                { text: 'Командный игрок', negative: false },
+                { text: 'Пугающий', negative: false }
+            ],
+            password: 'ROGH'
+        }, {
+            name: 'Юко',
+            shortName: 'ЮК',
+            rank: 6,
+            penalties: 0,
+            balance: 200000,
+            traits: [
+                { text: 'Создатель', negative: false },
+                { text: 'Всемогущий', negative: false },
+                { text: 'Таинственный', negative: false }
+            ],
+            password: 'НовыйСоздатель'
+        }];
+
+        let currentUser = null;
+
+        // ===== INITIALIZE LISTS =====
+        function populateCompletedMissions() {
+            const container = document.getElementById('completedList');
+            container.innerHTML = completedMissions
+                .map(
+                    (mission) => `
+                <div class="completed-item">
+                    <div class="check-icon">✔</div>
+                    <span>${mission}</span>
+                </div>`
+                )
+                .join('');
+        }
+
+        function populateTeam() {
+            const container = document.getElementById('teamList');
+            container.innerHTML = teamMembers
+                .map(
+                    (m) => `
+                <div class="team-member">
+                    <span class="member-name">${m.name}</span>
+                    <span class="member-role ${m.roleClass}">${m.role}</span>
+                </div>`
+                )
+                .join('');
+        }
+
+        function populateShop() {
+            const container = document.getElementById('shopContent');
+            let html = '';
+            shopWeapons.forEach((cat) => {
+                const isSpecial = cat.category === 'special';
+                html += `<div class="shop-category ${isSpecial ? 'special' : ''}">`;
+                html += `<div class="shop-category-header">${cat.categoryLabel}</div>`;
+                cat.weapons.forEach((w) => {
+                    html += `
+                    <div class="shop-item">
+                        <span class="weapon-rank-tag ${w.tagClass}">Ранг ${w.rankTag}</span>
+                        <span class="weapon-name">${w.name}</span>
+                        <span class="weapon-price">${w.price}</span>
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // ===== NAVIGATION =====
+        function switchSection(sectionName, navEl) {
+            document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+            const target = document.getElementById('section-' + sectionName);
+            if (target) {
+                target.classList.add('active');
+                target.style.animation = 'none';
+                target.offsetHeight;
+                target.style.animation = 'fadeSlideIn 0.35s ease';
+            }
+            document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+            if (navEl) navEl.classList.add('active');
+            document.getElementById('mainContent').scrollTop = 0;
+        }
+
+        // ===== MISSION MODAL =====
+        function openMissionModal() {
+            document.getElementById('missionModalOverlay').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMissionModal(event) {
+            if (event && event.target !== document.getElementById('missionModalOverlay')) return;
+            document.getElementById('missionModalOverlay').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('missionModalOverlay').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // ===== PROFILE VISIBILITY =====
+        function toggleProfileVisibility() {
+            const toggle = document.getElementById('visibilityToggle');
+            const statusEl = document.getElementById('visibilityStatus');
+            const noteEl = document.getElementById('profileNote');
+            if (toggle.checked) {
+                statusEl.textContent = '👁️ Профиль виден всем';
+                statusEl.className = 'visibility-status status-visible';
+                noteEl.innerHTML = 'Ваш профиль теперь <strong style="color:#5ddb9a;">виден</strong> для всех участников системы.';
+                showToast('🔓 Профиль теперь виден всем');
+            } else {
+                statusEl.textContent = '🔒 Профиль скрыт';
+                statusEl.className = 'visibility-status status-hidden';
+                noteEl.innerHTML =
+                    'Ваш профиль видите только вы.<br>Желаете сделать его видимым для всех?';
+                showToast('🔒 Профиль скрыт');
+            }
+        }
+
+        // ===== TOAST =====
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ===== UPDATE PROFILE =====
+        function updateProfile(user) {
+            if (!user) return;
+            document.getElementById('profileAvatar').textContent = user.shortName;
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileRankDisplay').textContent = 'Ранг ' + user.rank;
+            document.getElementById('profileFullName').textContent = user.name;
+            document.getElementById('profileRank').textContent = user.rank;
+            document.getElementById('profileBalance').textContent = user.balance.toLocaleString('ru-RU') + ' ¥';
+            document.getElementById('profilePenalty').textContent = user.penalties;
+            const traitsContainer = document.getElementById('profileTraits');
+            traitsContainer.innerHTML = user.traits.map(t =>
+                `<span class="trait-tag${t.negative ? ' negative' : ''}">${t.text}</span>`
+            ).join('');
+            // Обновляем список получателей для перевода
+            populateTransferRecipients(user);
+            // Сброс статуса перевода
+            const statusEl = document.getElementById('transferStatus');
+            statusEl.textContent = '';
+            statusEl.className = 'transfer-status';
+
+            // Показать/скрыть админ-кнопку
+            const adminNav = document.getElementById('nav-admin');
+            if (user.name === 'Юко') {
+                adminNav.classList.remove('hidden-nav');
+            } else {
+                adminNav.classList.add('hidden-nav');
+                // Если текущий раздел - админка, переключаем на профиль
+                const adminSection = document.getElementById('section-admin');
+                if (adminSection.classList.contains('active')) {
+                    switchSection('profile', document.querySelector('.nav-item[data-section="profile"]'));
+                }
+            }
+        }
+
+        // ===== TRANSFER: populate recipients =====
+        function populateTransferRecipients(currentUser) {
+            const select = document.getElementById('transferRecipient');
+            select.innerHTML = '';
+            const others = users.filter(u => u.name !== currentUser.name);
+            if (others.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = '— нет получателей —';
+                select.appendChild(opt);
+                return;
+            }
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = '— выберите —';
+            select.appendChild(defaultOpt);
+            others.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.name;
+                opt.textContent = u.name + ' (¥' + u.balance.toLocaleString('ru-RU') + ')';
+                select.appendChild(opt);
+            });
+        }
+
+        // ===== TRANSFER: execute =====
+        function transferMoney() {
+            const select = document.getElementById('transferRecipient');
+            const amountInput = document.getElementById('transferAmount');
+            const statusEl = document.getElementById('transferStatus');
+
+            const recipientName = select.value;
+            const amount = parseInt(amountInput.value, 10);
+
+            if (!recipientName) {
+                statusEl.textContent = '❌ Выберите получателя.';
+                statusEl.className = 'transfer-status error';
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                statusEl.textContent = '❌ Введите положительное число.';
+                statusEl.className = 'transfer-status error';
+                return;
+            }
+
+            const recipient = users.find(u => u.name === recipientName);
+            if (!recipient) {
+                statusEl.textContent = '❌ Получатель не найден.';
+                statusEl.className = 'transfer-status error';
+                return;
+            }
+            if (recipient.name === currentUser.name) {
+                statusEl.textContent = '❌ Нельзя перевести самому себе.';
+                statusEl.className = 'transfer-status error';
+                return;
+            }
+            if (currentUser.balance < amount) {
+                statusEl.textContent = '❌ Недостаточно средств. Баланс: ' + currentUser.balance.toLocaleString('ru-RU') + ' ¥';
+                statusEl.className = 'transfer-status error';
+                return;
+            }
+
+            currentUser.balance -= amount;
+            recipient.balance += amount;
+
+            updateProfile(currentUser);
+            statusEl.textContent = '✅ Переведено ' + amount.toLocaleString('ru-RU') + ' ¥ для ' + recipient.name;
+            statusEl.className = 'transfer-status success';
+            amountInput.value = '';
+            populateTransferRecipients(currentUser);
+            showToast('💰 Перевод выполнен!');
+        }
+
+        // ===== ADMIN PANEL =====
+        function populateAdminUsers() {
+            const select = document.getElementById('adminUserSelect');
+            select.innerHTML = '';
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.name;
+                opt.textContent = u.name + ' (ранг ' + u.rank + ', ¥' + u.balance.toLocaleString('ru-RU') + ')';
+                select.appendChild(opt);
+            });
+            // Выбрать первого
+            if (users.length > 0) {
+                select.value = users[0].name;
+                updateAdminInfo(users[0]);
+            }
+        }
+
+        function updateAdminInfo(user) {
+            if (!user) return;
+            document.getElementById('adminUserName').textContent = user.name;
+            document.getElementById('adminUserRank').textContent = user.rank;
+            document.getElementById('adminUserBalance').textContent = user.balance.toLocaleString('ru-RU') + ' ¥';
+            // Обновить select ранга
+            const rankSelect = document.getElementById('adminRankSelect');
+            if (user.rank === 'особый') {
+                rankSelect.value = 'особый';
+            } else {
+                rankSelect.value = String(user.rank);
+            }
+            // Сброс статуса
+            document.getElementById('adminStatus').textContent = '';
+            document.getElementById('adminStatus').className = 'admin-status';
+        }
+
+        function onAdminUserChange() {
+            const select = document.getElementById('adminUserSelect');
+            const name = select.value;
+            const user = users.find(u => u.name === name);
+            if (user) {
+                updateAdminInfo(user);
+            }
+        }
+
+        function adminAddBalance() {
+            const select = document.getElementById('adminUserSelect');
+            const name = select.value;
+            const user = users.find(u => u.name === name);
+            if (!user) {
+                setAdminStatus('❌ Пользователь не найден.', 'error');
+                return;
+            }
+            const amountInput = document.getElementById('adminAmount');
+            const reasonInput = document.getElementById('adminReason');
+            const amount = parseInt(amountInput.value, 10);
+            if (isNaN(amount) || amount <= 0) {
+                setAdminStatus('❌ Введите положительную сумму.', 'error');
+                return;
+            }
+            user.balance += amount;
+            const reason = reasonInput.value.trim() ? ' (' + reasonInput.value.trim() + ')' : '';
+            updateAdminInfo(user);
+            // Обновить профиль, если это текущий пользователь
+            if (currentUser && currentUser.name === user.name) {
+                updateProfile(currentUser);
+            }
+            // Обновить список получателей для перевода
+            populateTransferRecipients(currentUser);
+            setAdminStatus('✅ Прибавлено ' + amount.toLocaleString('ru-RU') + ' ¥ для ' + user.name + reason, 'success');
+            amountInput.value = '';
+            reasonInput.value = '';
+            // Обновить select, чтобы отобразить новый баланс
+            populateAdminUsers();
+            select.value = user.name;
+            updateAdminInfo(user);
+            showToast('💰 Баланс изменён');
+        }
+
+        function adminSubBalance() {
+            const select = document.getElementById('adminUserSelect');
+            const name = select.value;
+            const user = users.find(u => u.name === name);
+            if (!user) {
+                setAdminStatus('❌ Пользователь не найден.', 'error');
+                return;
+            }
+            const amountInput = document.getElementById('adminAmount');
+            const reasonInput = document.getElementById('adminReason');
+            const amount = parseInt(amountInput.value, 10);
+            if (isNaN(amount) || amount <= 0) {
+                setAdminStatus('❌ Введите положительную сумму.', 'error');
+                return;
+            }
+            if (user.balance < amount) {
+                setAdminStatus('❌ У пользователя недостаточно средств. Баланс: ' + user.balance.toLocaleString('ru-RU') + ' ¥', 'error');
+                return;
+            }
+            user.balance -= amount;
+            const reason = reasonInput.value.trim() ? ' (' + reasonInput.value.trim() + ')' : '';
+            updateAdminInfo(user);
+            if (currentUser && currentUser.name === user.name) {
+                updateProfile(currentUser);
+            }
+            populateTransferRecipients(currentUser);
+            setAdminStatus('✅ Отнято ' + amount.toLocaleString('ru-RU') + ' ¥ у ' + user.name + reason, 'success');
+            amountInput.value = '';
+            reasonInput.value = '';
+            populateAdminUsers();
+            select.value = user.name;
+            updateAdminInfo(user);
+            showToast('💰 Баланс изменён');
+        }
+
+        function adminChangeRank() {
+            const select = document.getElementById('adminUserSelect');
+            const name = select.value;
+            const user = users.find(u => u.name === name);
+            if (!user) {
+                setAdminStatus('❌ Пользователь не найден.', 'error');
+                return;
+            }
+            const rankSelect = document.getElementById('adminRankSelect');
+            const newRank = rankSelect.value;
+            if (user.rank == newRank) {
+                setAdminStatus('❌ Ранг уже установлен.', 'error');
+                return;
+            }
+            user.rank = newRank;
+            updateAdminInfo(user);
+            if (currentUser && currentUser.name === user.name) {
+                updateProfile(currentUser);
+            }
+            setAdminStatus('✅ Ранг изменён на ' + newRank + ' для ' + user.name, 'success');
+            populateAdminUsers();
+            select.value = user.name;
+            updateAdminInfo(user);
+            showToast('📈 Ранг изменён');
+        }
+
+        function setAdminStatus(msg, type) {
+            const el = document.getElementById('adminStatus');
+            el.textContent = msg;
+            el.className = 'admin-status ' + (type || '');
+        }
+
+        // ===== LOGIN LOGIC =====
+        function performLogin() {
+            const nameInput = document.getElementById('loginName');
+            const passInput = document.getElementById('loginPassword');
+            const errorEl = document.getElementById('loginError');
+            const overlay = document.getElementById('loginOverlay');
+
+            const name = nameInput.value.trim();
+            const pass = passInput.value.trim();
+
+            const foundUser = users.find(u => u.name === name && u.password === pass);
+
+            if (foundUser) {
+                currentUser = foundUser;
+                overlay.classList.add('hidden');
+                updateProfile(currentUser);
+                // Если админ, показать кнопку
+                if (currentUser.name === 'Юко') {
+                    document.getElementById('nav-admin').classList.remove('hidden-nav');
+                }
+                showToast('👋 Добро пожаловать, ' + currentUser.name + '!');
+                nameInput.value = '';
+                passInput.value = '';
+                errorEl.textContent = '';
+                document.activeElement?.blur();
+            } else {
+                errorEl.textContent = '❌ Неверное ФИ или пароль. Попробуйте снова.';
+                passInput.value = '';
+                passInput.focus();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginBtn = document.getElementById('loginButton');
+            const passInput = document.getElementById('loginPassword');
+            const nameInput = document.getElementById('loginName');
+
+            loginBtn.addEventListener('click', performLogin);
+
+            nameInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    passInput.focus();
+                }
+            });
+            passInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performLogin();
+                }
+            });
+
+            // Инициализация профиля с первым пользователем (заглушка)
+            if (users.length > 0) {
+                currentUser = users[0];
+                updateProfile(currentUser);
+                // Скрыть админ-кнопку по умолчанию
+                document.getElementById('nav-admin').classList.add('hidden-nav');
+            }
+
+            nameInput.focus();
+
+            // Кнопка перевода
+            document.getElementById('transferBtn').addEventListener('click', transferMoney);
+            document.getElementById('transferAmount').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    transferMoney();
+                }
+            });
+
+            // Админка: выбор пользователя
+            document.getElementById('adminUserSelect').addEventListener('change', onAdminUserChange);
+            // Кнопки админки
+            document.getElementById('adminAddBtn').addEventListener('click', adminAddBalance);
+            document.getElementById('adminSubBtn').addEventListener('click', adminSubBalance);
+            document.getElementById('adminRankBtn').addEventListener('click', adminChangeRank);
+            // Enter в полях админки
+            document.getElementById('adminAmount').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    adminAddBalance();
+                }
+            });
+            document.getElementById('adminReason').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    adminAddBalance();
+                }
+            });
+
+            // Инициализация админ-списка (заполнится после входа Юко)
+            populateAdminUsers();
+        });
+
+        // ===== INIT =====
+        function init() {
+            populateCompletedMissions();
+            populateTeam();
+            populateShop();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // ===== CLOSE MODAL ON OVERLAY CLICK =====
+        document.getElementById('missionModalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeMissionModal();
+            }
+        });
+    </script>
+</body>
+</html>
